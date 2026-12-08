@@ -1,40 +1,123 @@
 package dsa.index;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import dsa.loader.dict_loader;
 import dsa.model.entry;
 
 public class prefix_tree implements dict_index {
+    private Node root;
+    private int word_count = 0;
 
     @Override
     public void build() {
-        //
+        clear();
+        for (entry e : dict_loader.load()) {
+            add(e);
+        }
     }
 
     @Override
     public List<entry> search(String prefix, int k) {
-        //
-        return null;
+        List<entry> result = new ArrayList<>();
+        if (prefix == null || prefix.isEmpty() || k <= 0 || root == null) {
+            return result;
+        }
+
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            char c = prefix.charAt(i);
+            if (c >= cur.child.length || cur.child[c] == null) {
+                return result;
+            }
+            cur = cur.child[c];
+        }
+
+        dfs(cur, prefix, result, k);
+        return result;
+    }
+
+    private void dfs(Node node, String word, List<entry> result, int k) {
+        if (node.is_word) {
+            boolean full = (result.size() == k);
+            if (!full || node.zipf > result.get(k - 1).zipf) {
+                if (full) {
+                    result.remove(k - 1); // delete lower zipf
+                }
+                int i = result.size();
+                while (i > 0 && result.get(i - 1).zipf < node.zipf) {
+                    i--; // insert position
+                }
+                result.add(i, new entry(word, node.zipf));
+            }
+        }
+
+        for (int i = 0; i < node.dr_child_count; i++) {
+            char c = (char) node.dr_child[i];
+            dfs(node.child[c], word + c, result, k);
+        }
     }
 
     @Override
     public void add(entry item) {
-        //
+        if (item == null || item.word == null || item.word.isEmpty()) {
+            return;
+        }
+        Node cur = root;
+        for (int i = 0; i < item.word.length(); i++) {
+            char c = item.word.charAt(i);
+            if (cur.child[c] == null) {
+                cur.child[c] = new Node();
+                if (cur.dr_child_count == cur.dr_child.length) { // x2 arr
+                    int[] bigger = new int[cur.dr_child_count * 2];
+                    System.arraycopy(cur.dr_child, 0, bigger, 0, cur.dr_child_count);
+                    cur.dr_child = bigger;
+                }
+                cur.dr_child[cur.dr_child_count] = c;
+                cur.dr_child_count++;
+            }
+            cur = cur.child[c];
+        }
+        if (!cur.is_word) {
+            cur.is_word = true;
+            cur.zipf = item.zipf;
+            word_count++;
+        }
     }
 
     @Override
     public int size() {
-        //
-        return 0;
+        return word_count;
     }
 
     @Override
     public void clear() {
-        //
+        root = new Node();
+        word_count = 0;
     }
 
     @Override
     public void delete(String word) {
     }
 
+    private class Node {
+        Node[] child = new Node[128]; // 128: acsii a-z,- space...
+        int[] dr_child = new int[2]; // direct child: index of not null child
+        int dr_child_count = 0;
+        boolean is_word = false;
+        double zipf = 0.0;
+    }
+
+    public static void main() {
+        prefix_tree index = new prefix_tree();
+        index.build();
+        System.out.println(index.size());
+        index.add(new entry("cat", 0.1));
+        System.out.println(index.size());
+        for (int i = 0; i < 5; i++) {
+            System.out.println(index.search("car", 5).get(i).toString());
+        }
+
+    }
 }
