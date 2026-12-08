@@ -2,12 +2,12 @@ package dsa.model;
 
 public class entry {
     public String word;
-    public double zipf; // frequency
+    public float zipf; // frequency max 8.
     // def in file
 
     public entry(String word, double zipf) {
         this.word = word;
-        this.zipf = zipf;
+        this.zipf = (float) zipf;
     }
 
     @Override

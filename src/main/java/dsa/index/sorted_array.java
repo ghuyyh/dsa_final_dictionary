@@ -11,6 +11,7 @@ public class sorted_array implements dict_index {
 
    @Override
    public void build() {
+      clear();
       data = dict_loader.load().toArray(entry[]::new);
       merge_sort(0, data.length);
    }
@@ -63,6 +64,9 @@ public class sorted_array implements dict_index {
 
    @Override
    public void add(entry item) {
+      if (item == null || item.word == null || item.word.isEmpty()) {
+         return;
+      }
       int low = lower_bound(item.word);
       if (low < data.length && data[low].word.equals(item.word)) {
          data[low] = item;
@@ -156,12 +160,22 @@ public class sorted_array implements dict_index {
       for (int i = 0; i < 5; i++) {
          System.out.println(index.search("car", 5).get(i).toString());
       }
-      entry e = new entry("fxca", 0.8);
+      entry e = new entry("", 0.8);
       index.add(e);
       System.out.println(index.data.length);
 
       index.delete("important");
       System.out.println(index.data.length);
+      index.build();
+      System.out.println(index.data.length);
+
+      e = new entry("fackoiw", 0.8);
+      index.add(e);
+      for (int i = 0; i < index.search("fackoiw", 5).size(); i++) {
+         System.out.println(index.search("fackoiw", 5).get(i).toString());
+      }
+      // bug exception out of bound chua fix -> dung .size()
+      //neu tim exact word thi check = .equal
    }
 
 }
