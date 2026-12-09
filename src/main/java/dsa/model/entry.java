@@ -12,6 +12,6 @@ public class entry {
 
     @Override
     public String toString() {
-        return word + " " + zipf;
+        return "word: " + word + "      frequency: " + zipf;
     }
 }

@@ -4,11 +4,12 @@ module dsa {
     requires javafx.fxml;
     requires com.google.gson;
 
-    opens dsa to javafx.fxml;
+    opens dsa.control to javafx.fxml;
     opens dsa.model to com.google.gson;
     exports dsa;
     exports dsa.model;
     exports dsa.index;
     exports dsa.loader;
+    exports dsa.control;
     exports dsa.benchmark;
 }

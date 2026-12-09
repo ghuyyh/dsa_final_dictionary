@@ -77,6 +77,7 @@ public class sorted_array implements dict_index {
       updated[low] = item;
       System.arraycopy(data, low, updated, low + 1, data.length - low);
       data = updated;
+      System.out.println(item.word);
    }
 
    private int lower_bound(String word) {
