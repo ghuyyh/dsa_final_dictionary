@@ -6,6 +6,7 @@ import dsa.index.sorted_array;
 import dsa.model.entry;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ChoiceBox;
@@ -20,6 +21,8 @@ public class controller {
     private ListView<entry> list_view;
     @FXML
     private Label label_word_count;
+    @FXML
+    private Label label_suggest_count;
 
     @FXML
     private ToggleGroup action_choice = new ToggleGroup();
@@ -42,6 +45,8 @@ public class controller {
     private TextField add_field;
     @FXML
     private TextField freq_field;
+    @FXML
+    private TextField del_field;
 
     sorted_array sorted_array_index = new sorted_array();
     prefix_tree prefix_tree_index = new prefix_tree();
@@ -55,12 +60,17 @@ public class controller {
 
         struct_choice.getItems().addAll("Sorted Array", "Prefix Tree", "Radix Tree");
         struct_choice.setValue("Sorted Array");
+        struct_choice.setOnAction(this::struct_change);
 
         list_view.setFixedCellSize(50);
         list_view.setStyle("-fx-font-size: 18px;");
 
         rebuild();
 
+    }
+
+    private void struct_change(ActionEvent e) {
+        rebuild();
     }
 
     @FXML
@@ -78,6 +88,9 @@ public class controller {
             }
 
             case "choice_delete" -> {
+                if (!del_field.getText().isEmpty()) {
+                    delete(del_field.getText());
+                }
 
             }
 
@@ -124,7 +137,7 @@ public class controller {
                 radix_tree_index.build();
             }
         }
-        label_update();
+        word_label_update();
 
     }
 
@@ -158,7 +171,7 @@ public class controller {
             }
 
         }
-
+        label_suggest_count.setText(result.size() + " Shown");
         return result;
     }
 
@@ -176,7 +189,7 @@ public class controller {
         switch (type) {
             case "Sorted Array" -> {
                 sorted_array_index.add(new entry(input, freq));
-                
+
             }
 
             case "Prefix Tree" -> {
@@ -187,11 +200,31 @@ public class controller {
 
             }
         }
-        label_update();
+        word_label_update();
 
     }
 
-    private void label_update() {
+    private void delete(String input) {
+
+        String type = struct_choice.getValue();
+        switch (type) {
+            case "Sorted Array" -> {
+                sorted_array_index.delete(input);
+                System.out.println("delete " + input );
+            }
+
+            case "Prefix Tree" -> {
+
+            }
+
+            case "Radix Tree" -> {
+
+            }
+        }
+        word_label_update();
+    }
+
+    private void word_label_update() {
         String type = struct_choice.getValue();
         switch (type) {
             case "Sorted Array" -> {
@@ -208,6 +241,43 @@ public class controller {
             }
         }
     }
+
+    @FXML
+    private void benchmark() {
+        String type = struct_choice.getValue();
+        switch (type) {
+            case "Sorted Array" -> {
+
+            }
+
+            case "Prefix Tree" -> {
+
+            }
+
+            case "Radix Tree" -> {
+
+            }
+        }
+    }
+
+    // private void suggest_label_update(){
+    // String type = struct_choice.getValue();
+
+    // switch (type) {
+    // case "Sorted Array" -> {
+
+    // }
+
+    // case "Prefix Tree" -> {
+
+    // }
+
+    // case "Radix Tree" -> {
+
+    // }
+    // }
+    // }
+
     // private String get_type() {
     // String type = struct_choice.getValue();
 
