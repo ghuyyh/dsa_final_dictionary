@@ -193,11 +193,11 @@ public class controller {
             }
 
             case "Prefix Tree" -> {
-
+                prefix_tree_index.add(new entry(input, freq));
             }
 
             case "Radix Tree" -> {
-
+                radix_tree_index.add(new entry(input, freq));
             }
         }
         word_label_update();
@@ -214,11 +214,13 @@ public class controller {
             }
 
             case "Prefix Tree" -> {
-
+                prefix_tree_index.delete(input);
+                System.out.println("delete " + input );
             }
 
             case "Radix Tree" -> {
-
+                radix_tree_index.delete(input);
+                System.out.println("delete " + input );
             }
         }
         word_label_update();
