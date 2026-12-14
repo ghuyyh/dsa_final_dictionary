@@ -285,9 +285,9 @@ public class controller {
 
     // }
 
-    private void show_error(String error) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setContentText(error);
-        alert.show();
-    }
+    // private void show_error(String error) {
+    //     Alert alert = new Alert(Alert.AlertType.ERROR);
+    //     alert.setContentText(error);
+    //     alert.show();
+    // }
 }
