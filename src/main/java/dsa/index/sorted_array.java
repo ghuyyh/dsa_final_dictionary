@@ -154,29 +154,29 @@ public class sorted_array implements dict_index {
       data = updated;
    }
 
-   public static void main(String[] args) {
-      sorted_array index = new sorted_array();
-      index.build();
-      System.out.println(index.data.length);
-      for (int i = 0; i < 5; i++) {
-         System.out.println(index.search("car", 5).get(i).toString());
-      }
-      entry e = new entry("", 0.8);
-      index.add(e);
-      System.out.println(index.data.length);
+   // public static void main(String[] args) {
+   // sorted_array index = new sorted_array();
+   // index.build();
+   // System.out.println(index.data.length);
+   // for (int i = 0; i < 5; i++) {
+   // System.out.println(index.search("car", 5).get(i).toString());
+   // }
+   // entry e = new entry("", 0.8);
+   // index.add(e);
+   // System.out.println(index.data.length);
 
-      index.delete("important");
-      System.out.println(index.data.length);
-      index.build();
-      System.out.println(index.data.length);
+   // index.delete("important");
+   // System.out.println(index.data.length);
+   // index.build();
+   // System.out.println(index.data.length);
 
-      e = new entry("fackoiw", 0.8);
-      index.add(e);
-      for (int i = 0; i < index.search("fackoiw", 5).size(); i++) {
-         System.out.println(index.search("fackoiw", 5).get(i).toString());
-      }
-      // bug exception out of bound chua fix -> dung .size()
-      //neu tim exact word thi check = .equal
-   }
+   // e = new entry("fackoiw", 0.8);
+   // index.add(e);
+   // for (int i = 0; i < index.search("fackoiw", 5).size(); i++) {
+   // System.out.println(index.search("fackoiw", 5).get(i).toString());
+   // }
+   // // bug exception out of bound chua fix -> dung .size()
+   // //neu tim exact word thi check = .equal
+   // }
 
 }
