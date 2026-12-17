@@ -45,7 +45,7 @@
                   <HBox alignment="CENTER" nodeOrientation="LEFT_TO_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="10.0" GridPane.columnIndex="4" GridPane.rowIndex="1">
                      <children>
                         <Button mnemonicParsing="false" onAction="#execute" text="Run" />
-                        <Button mnemonicParsing="false" onAction="#reset" text="Reset" />
+                        <Button mnemonicParsing="false" onAction="#reset" text="Clear" />
                         <Button mnemonicParsing="false" onAction="#rebuild" text="Rebuild" />
                      </children>
                   </HBox>
