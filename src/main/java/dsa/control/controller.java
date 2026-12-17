@@ -69,6 +69,9 @@ public class controller {
 
         list_view.setFixedCellSize(50);
         list_view.setStyle("-fx-font-size: 18px;");
+        search_field.textProperty().addListener((observable, oldValue, newValue) -> {
+            execute();// auto complete on every keystroke
+        });
 
         rebuild();
 

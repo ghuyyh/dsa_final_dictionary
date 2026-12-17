@@ -81,7 +81,7 @@
               </rowConstraints>
                <children>
                   <Label text="Overall P95 latecy (mix prefixes)" />
-                  <Label text="0 ms" GridPane.rowIndex="1" />
+                  <Label fx:id="overall_p95" text="0 ms" GridPane.rowIndex="1" />
                   <Button mnemonicParsing="false" onAction="#benchmark" text="Run benchmark" GridPane.rowIndex="2" />
                </children>
             </GridPane>
@@ -100,8 +100,8 @@
                   <Label layoutX="10.0" layoutY="21.0" text="P95 latency:" GridPane.rowIndex="2" />
                   <Label layoutX="10.0" layoutY="21.0" text="Index memory: " GridPane.rowIndex="1" />
                   <Label fx:id="label_suggest_count" layoutX="10.0" layoutY="95.0" text="0 Shown" GridPane.columnIndex="1" />
-                  <Label layoutX="630.0" layoutY="21.0" text="0 MB" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                  <Label layoutX="10.0" layoutY="21.0" text="0 ms" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Label fx:id="index_mem" layoutX="630.0" layoutY="21.0" text="0 MB" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <Label fx:id="search_p95" layoutX="10.0" layoutY="21.0" text="0 ms" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                </children>
             </GridPane>
          </children>
