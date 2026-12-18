@@ -81,9 +81,10 @@ public class prefix_tree implements dict_index {
         }
         if (!cur.is_word) {
             cur.is_word = true;
-            cur.zipf = item.zipf;
+            
             word_count++;
         }
+        cur.zipf = item.zipf;
     }
 
     @Override
