@@ -41,12 +41,17 @@ public class prefix_tree implements dict_index {
     private void dfs(Node node, String word, List<entry> result, int k) {
         if (node.is_word) {
             boolean full = (result.size() == k);
-            if (!full || node.zipf > result.get(k - 1).zipf) {
+            if (!full
+                    || node.zipf > result.get(k - 1).zipf
+                    || (node.zipf == result.get(k - 1).zipf && word.compareTo(result.get(k - 1).word) < 0)) {
                 if (full) {
-                    result.remove(k - 1); // delete lower zipf
+                    result.remove(k - 1); // delete lower zipf or lower string
                 }
                 int i = result.size();
-                while (i > 0 && result.get(i - 1).zipf < node.zipf) {
+                while (i > 0
+                        && (result.get(i - 1).zipf < node.zipf
+                                || (result.get(i - 1).zipf == node.zipf
+                                        && result.get(i - 1).word.compareTo(word) > 0))) {
                     i--; // insert position
                 }
                 result.add(i, new entry(word, node.zipf));
@@ -81,7 +86,7 @@ public class prefix_tree implements dict_index {
         }
         if (!cur.is_word) {
             cur.is_word = true;
-            
+
             word_count++;
         }
         cur.zipf = item.zipf;
@@ -112,20 +117,19 @@ public class prefix_tree implements dict_index {
         for (int i = 0; i < length; i++) {
             char c = word.charAt(i);
             if (c >= cur.child.length || cur.child[c] == null) {
-                return; 
+                return;
             }
             cur = cur.child[c];
             path[i + 1] = cur;
         }
 
         if (!cur.is_word) {
-            return; 
+            return;
         }
 
         cur.is_word = false;
         word_count--;
 
-        
         for (int i = length; i > 0; i--) {
             Node node = path[i];
             if (node.is_word || node.dr_child_count > 0) {
@@ -136,7 +140,7 @@ public class prefix_tree implements dict_index {
             parent.child[c] = null;
 
             for (int j = 0; j < parent.dr_child_count; j++) {
-                if (parent.dr_child[j] == c) { //swap then decreae size
+                if (parent.dr_child[j] == c) { // swap then decreae size
                     parent.dr_child[j] = parent.dr_child[parent.dr_child_count - 1];
                     parent.dr_child_count--;
                     break;
@@ -154,18 +158,18 @@ public class prefix_tree implements dict_index {
     }
 
     // public static void main() {
-    //     prefix_tree index = new prefix_tree();
-    //     index.build();
-    //     System.out.println(index.size());
-    //     index.add(new entry("cat", 0.1));
-    //     System.out.println(index.size());
-    //     for (int i = 0; i < 5; i++) {
-    //         System.out.println(index.search("car", 5).get(i).toString());
-    //     }
-    //     index.delete("cat");
-    //     System.out.println(index.size());
-    //     for (int i = 0; i < 10; i++) {
-    //         System.out.println(index.search("cat", 10).get(i).toString());
-    //     }
+    // prefix_tree index = new prefix_tree();
+    // index.build();
+    // System.out.println(index.size());
+    // index.add(new entry("cat", 0.1));
+    // System.out.println(index.size());
+    // for (int i = 0; i < 5; i++) {
+    // System.out.println(index.search("car", 5).get(i).toString());
+    // }
+    // index.delete("cat");
+    // System.out.println(index.size());
+    // for (int i = 0; i < 10; i++) {
+    // System.out.println(index.search("cat", 10).get(i).toString());
+    // }
     // }
 }
