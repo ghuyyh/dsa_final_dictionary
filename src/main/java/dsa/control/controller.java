@@ -1,5 +1,6 @@
 package dsa.control;
 
+import dsa.benchmark.benchmark;
 import dsa.index.prefix_tree;
 import dsa.index.radix_tree;
 import dsa.index.sorted_array;
@@ -14,6 +15,8 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+
+import java.util.List;
 
 public class controller {
     @FXML
@@ -56,6 +59,7 @@ public class controller {
     sorted_array sorted_array_index = new sorted_array();
     prefix_tree prefix_tree_index = new prefix_tree();
     radix_tree radix_tree_index = new radix_tree();
+    benchmark bm = new benchmark();
 
     public void initialize() {
         choice_add.setToggleGroup(action_choice);
@@ -119,46 +123,27 @@ public class controller {
         label_suggest_count.setText("0 Shown");
         ObservableList<entry> empty = FXCollections.observableArrayList();
         list_view.setItems(empty);
-
-        // String type = struct_choice.getValue();
-
-        // switch (type) {
-        // case "Sorted Array" -> {
-
-        // }
-
-        // case "Prefix Tree" -> {
-
-        // }
-
-        // case "Radix Tree" -> {
-
-        // }
-        // }
+        bm.reset(index_mem, search_p95, overall_p95);
     }
 
     @FXML
     private void rebuild() {
         String type = struct_choice.getValue();
-        switch (type) {
-            case "Sorted Array" -> {
-                sorted_array_index.clear();
-                sorted_array_index.build();
-            }
 
-            case "Prefix Tree" -> {
-                prefix_tree_index.clear();
-                prefix_tree_index.build();
+         sorted_array_index.clear();
+        prefix_tree_index.clear();
+        radix_tree_index.clear();
+        bm.reset(index_mem, search_p95, overall_p95);
 
+        bm.measureIndexMemory(() -> {
+            switch (type) {
+                case "Sorted Array" -> sorted_array_index.build();
+                case "Prefix Tree" -> prefix_tree_index.build();
+                case "Radix Tree" -> radix_tree_index.build();
             }
+        }, index_mem);
 
-            case "Radix Tree" -> {
-                radix_tree_index.clear();
-                radix_tree_index.build();
-            }
-        }
         word_label_update();
-
     }
 
     private ObservableList<entry> search() {
@@ -171,26 +156,22 @@ public class controller {
         String input = search_field.getText();
         int topk = 10;
         if (!topk_field.getText().isEmpty()) {
-            topk = Integer.parseInt(topk_field.getText());
+            try {
+                topk = Integer.parseInt(topk_field.getText().trim());
+            } catch (NumberFormatException ignored) {
+            }
         }
+
+        List<entry> raw = List.of();
+        long start = System.nanoTime();
         switch (type) {
-            case "Sorted Array" -> {
-                System.out.println('1');
-                result = FXCollections.observableArrayList(sorted_array_index.search(input, topk));
-            }
-
-            case "Prefix Tree" -> {
-                System.out.println("2");
-                result = FXCollections.observableArrayList(prefix_tree_index.search(input, topk));
-
-            }
-
-            case "Radix Tree" -> {
-                System.out.println("3");
-                result = FXCollections.observableArrayList(radix_tree_index.search(input, topk));
-            }
-
+            case "Sorted Array" -> raw = sorted_array_index.search(input, topk);
+            case "Prefix Tree" -> raw = prefix_tree_index.search(input, topk);
+            case "Radix Tree" -> raw = radix_tree_index.search(input, topk);
         }
+        bm.recordSearch(System.nanoTime() - start, search_p95);
+
+        result = FXCollections.observableArrayList(raw);
         label_suggest_count.setText(result.size() + " Shown");
         return result;
     }
@@ -266,35 +247,21 @@ public class controller {
 
     @FXML
     private void benchmark() {
+        String type = struct_choice.getValue();
+        int topk = 10;
+        if (!topk_field.getText().isEmpty()) {
+            try {
+                topk = Integer.parseInt(topk_field.getText().trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        final int finalTopk = topk;
 
+        bm.runOverall(prefix -> {
+            if ("Sorted Array".equals(type)) return sorted_array_index.search(prefix, finalTopk);
+            if ("Prefix Tree".equals(type)) return prefix_tree_index.search(prefix, finalTopk);
+            if ("Radix Tree".equals(type)) return radix_tree_index.search(prefix, finalTopk);
+            return List.of();
+        }, overall_p95);
     }
-
-    // private void suggest_label_update(){
-    // String type = struct_choice.getValue();
-
-    // switch (type) {
-    // case "Sorted Array" -> {
-
-    // }
-
-    // case "Prefix Tree" -> {
-
-    // }
-
-    // case "Radix Tree" -> {
-
-    // }
-    // }
-    // }
-
-    // private String get_type() {
-    // String type = struct_choice.getValue();
-
-    // }
-
-    // private void show_error(String error) {
-    // Alert alert = new Alert(Alert.AlertType.ERROR);
-    // alert.setContentText(error);
-    // alert.show();
-    // }
 }
