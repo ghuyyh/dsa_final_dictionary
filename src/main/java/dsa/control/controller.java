@@ -74,7 +74,7 @@ public class controller {
         list_view.setFixedCellSize(50);
         list_view.setStyle("-fx-font-size: 18px;");
         search_field.textProperty().addListener((observable, oldValue, newValue) -> {
-            execute();// auto complete on every keystroke
+            list_view.setItems(search()); // auto complete on every keystroke
         });
 
         rebuild();
@@ -151,6 +151,7 @@ public class controller {
         String type = struct_choice.getValue();
 
         if (search_field.getText().isEmpty()) {
+            label_suggest_count.setText("0 Shown");
             return result;
         }
         String input = search_field.getText();
