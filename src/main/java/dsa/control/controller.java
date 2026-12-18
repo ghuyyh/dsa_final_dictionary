@@ -1,5 +1,7 @@
 package dsa.control;
 
+import java.util.List;
+
 import dsa.benchmark.benchmark;
 import dsa.index.prefix_tree;
 import dsa.index.radix_tree;
@@ -15,8 +17,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
-
-import java.util.List;
 
 public class controller {
     @FXML
@@ -154,7 +154,7 @@ public class controller {
             label_suggest_count.setText("0 Shown");
             return result;
         }
-        String input = search_field.getText();
+        String input = search_field.getText().toLowerCase();
         int topk = 10;
         if (!topk_field.getText().isEmpty()) {
             try {

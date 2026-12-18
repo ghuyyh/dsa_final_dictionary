@@ -80,7 +80,7 @@
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
               </rowConstraints>
                <children>
-                  <Label text="Overall P95 latecy (mix prefixes)" />
+                  <Label text="Overall P95 latency (mix prefixes)" />
                   <Label fx:id="overall_p95" text="0 ms" GridPane.rowIndex="1" />
                   <Button mnemonicParsing="false" onAction="#benchmark" text="Run benchmark" GridPane.rowIndex="2" />
                </children>

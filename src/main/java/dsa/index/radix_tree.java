@@ -11,8 +11,7 @@ public class radix_tree implements dict_index {
     private static class Node {
         String label;
         entry item;
-        Node[] children = new Node[128];
-
+        Node[] children;
         Node(String label) {
             this.label = label;
         }
@@ -61,9 +60,12 @@ public class radix_tree implements dict_index {
 
         while (i < word.length()) {
             int idx = word.charAt(i);
-            Node child = cur.children[idx];
+            Node child = (cur.children == null) ? null : cur.children[idx];
 
             if (child == null) {
+                if (cur.children == null) {
+                    cur.children = new Node[128];
+                }
                 Node leaf = new Node(word.substring(i));
                 leaf.item = item;
                 cur.children[idx] = leaf;
@@ -76,6 +78,7 @@ public class radix_tree implements dict_index {
             if (common < child.label.length()) {
                 Node split = new Node(child.label.substring(0, common));
                 child.label = child.label.substring(common);
+                split.children = new Node[128];
                 split.children[child.label.charAt(0)] = child;
                 cur.children[idx] = split;
                 child = split;
@@ -101,6 +104,9 @@ public class radix_tree implements dict_index {
         Node cur = root;
         int i = 0;
         while (i < prefix.length()) {
+            if (cur.children == null) {
+                return result;
+            }
             Node child = cur.children[prefix.charAt(i)];
             if (child == null) {
                 return result;
@@ -126,6 +132,9 @@ public class radix_tree implements dict_index {
     private void collect(Node node, entry[] best, int[] count) {
         if (node.item != null) {
             insert_best(node.item, best, count);
+        }
+        if (node.children == null) {
+            return;
         }
         for (int c = 0; c < 128; c++) {
             if (node.children[c] != null) {
@@ -166,6 +175,9 @@ public class radix_tree implements dict_index {
         Node cur = root;
         int i = 0;
         while (i < word.length()) {
+            if (cur.children == null) {
+                return;
+            }
             Node child = cur.children[word.charAt(i)];
             if (child == null || !word.startsWith(child.label, i)) {
                 return;
@@ -183,7 +195,10 @@ public class radix_tree implements dict_index {
         int n = count_children(cur);
         if (n == 0 && parent != null) {
             parent.children[cur.label.charAt(0)] = null;
-            if (parent != root && parent.item == null && count_children(parent) == 1) {
+            int parent_child = count_children(parent);
+            if (parent_child == 0) {
+                parent.children = null;
+            } else if (parent != root && parent.item == null && parent_child == 1) {
                 merge_with_child(parent);
             }
         } else if (n == 1) {
@@ -192,6 +207,9 @@ public class radix_tree implements dict_index {
     }
 
     private int count_children(Node node) {
+        if (node.children == null) {
+            return 0;
+        }
         int n = 0;
         for (int c = 0; c < 128; c++) {
             if (node.children[c] != null) {
@@ -206,6 +224,7 @@ public class radix_tree implements dict_index {
         for (int c = 0; c < 128; c++) {
             if (node.children[c] != null) {
                 only = node.children[c];
+                break;
             }
         }
         node.label = node.label + only.label;
