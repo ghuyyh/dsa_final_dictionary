@@ -154,7 +154,7 @@ public class controller {
             label_suggest_count.setText("0 Shown");
             return result;
         }
-        String input = search_field.getText().toLowerCase();
+        String input = search_field.getText();
         int topk = 10;
         if (!topk_field.getText().isEmpty()) {
             try {

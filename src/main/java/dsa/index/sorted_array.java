@@ -13,7 +13,7 @@ public class sorted_array implements dict_index {
    public void build() {
       clear();
       data = dict_loader.load().toArray(entry[]::new);
-      merge_sort(0, data.length);
+      merge_sort(data, 0, data.length, false);
    }
 
    @Override
@@ -29,22 +29,12 @@ public class sorted_array implements dict_index {
          result.add(data[i]);
       }
 
-      for (int i = 1; i < result.size(); i++) {
-         entry current = result.get(i);
-         int j = i - 1;
+      entry[] matches = result.toArray(entry[]::new);
+      merge_sort(matches, 0, matches.length, true);
 
-         while (j >= 0 && (result.get(j).zipf < current.zipf
-               || (result.get(j).zipf == current.zipf
-                     && result.get(j).word.compareTo(current.word) > 0))) {
-
-            result.set(j + 1, result.get(j));
-            j--;
-         }
-         result.set(j + 1, current);
-      }
-
-      if (result.size() > k) {
-         return new ArrayList<>(result.subList(0, k));
+      result.clear();
+      for (int i = 0; i < matches.length && i < k; i++) {
+         result.add(matches[i]);
       }
       return result;
    }
@@ -80,7 +70,7 @@ public class sorted_array implements dict_index {
       System.out.println(item.word);
    }
 
-   private int lower_bound(String word) {
+   private int lower_bound(String word) {// first match position of prefix
       int low = 0;
       int high = data.length;
       while (low < high) {
@@ -105,37 +95,49 @@ public class sorted_array implements dict_index {
 
    }
 
-   private void merge_sort(int start, int end) {
+   private void merge_sort(entry[] arr, int start, int end, boolean use_freq) {
       if (end - start < 2) {
          return;
       }
       int middle = start + (end - start) / 2;
-      merge_sort(start, middle);
-      merge_sort(middle, end);
-      merge(start, middle, end);
+      merge_sort(arr, start, middle, use_freq);
+      merge_sort(arr, middle, end, use_freq);
+      merge(arr, start, middle, end, use_freq);
    }
 
-   private void merge(int start, int middle, int end) {
+   private void merge(entry[] arr, int start, int middle, int end, boolean use_freq) {
       entry[] merged = new entry[end - start];
       int left = start;
       int right = middle;
       int index = 0;
 
       while (left < middle && right < end) {
-         if (data[left].word.compareTo(data[right].word) <= 0) {
-            merged[index++] = data[left++];
+         
+         if (use_freq) {
+            if (arr[left].zipf > arr[right].zipf 
+               || (arr[left].zipf == arr[right].zipf
+               && arr[left].word.compareTo(arr[right].word) <= 0)) {
+               merged[index++] = arr[left++];
+            } else {
+               merged[index++] = arr[right++];
+            }
          } else {
-            merged[index++] = data[right++];
+            if (arr[left].word.compareTo(arr[right].word) <= 0) {
+               merged[index++] = arr[left++];
+            } else {
+               merged[index++] = arr[right++];
+            }
          }
+
       }
       while (left < middle) {
-         merged[index++] = data[left++];
+         merged[index++] = arr[left++];
       }
       while (right < end) {
-         merged[index++] = data[right++];
+         merged[index++] = arr[right++];
       }
 
-      System.arraycopy(merged, 0, data, start, merged.length);
+      System.arraycopy(merged, 0, arr, start, merged.length);
    }
 
    @Override
