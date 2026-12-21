@@ -74,7 +74,7 @@ public class sorted_array implements dict_index {
       int low = 0;
       int high = data.length;
       while (low < high) {
-         int mid = (low + high) >>> 1;
+         int mid = (low + high) / 2;
          if (data[mid].word.compareTo(word) < 0) {
             low = mid + 1;
          } else {

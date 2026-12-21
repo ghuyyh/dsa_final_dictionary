@@ -63,8 +63,8 @@ public class dict_loader {
         return null;
     }
 
-    public static void main(String[] args) {
-        load();
-    }
+    // public static void main(String[] args) {
+    //     load();
+    // }
 
 }
