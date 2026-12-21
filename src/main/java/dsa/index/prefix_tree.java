@@ -34,34 +34,62 @@ public class prefix_tree implements dict_index {
             cur = cur.child[c];
         }
 
-        dfs(cur, prefix, result, k);
+        dfs(cur, prefix, result);
+
+        entry[] matches = result.toArray(entry[]::new);
+        merge_sort(matches, 0, matches.length);
+
+        result.clear();
+        for (int i = 0; i < matches.length && i < k; i++) {
+            result.add(matches[i]);
+        }
         return result;
     }
 
-    private void dfs(Node node, String word, List<entry> result, int k) {
+    private void dfs(Node node, String word, List<entry> result) {
         if (node.is_word) {
-            boolean full = (result.size() == k);
-            if (!full
-                    || node.zipf > result.get(k - 1).zipf
-                    || (node.zipf == result.get(k - 1).zipf && word.compareTo(result.get(k - 1).word) < 0)) {
-                if (full) {
-                    result.remove(k - 1); // delete lower zipf or lower string
-                }
-                int i = result.size();
-                while (i > 0
-                        && (result.get(i - 1).zipf < node.zipf
-                                || (result.get(i - 1).zipf == node.zipf
-                                        && result.get(i - 1).word.compareTo(word) > 0))) {
-                    i--; // insert position
-                }
-                result.add(i, new entry(word, node.zipf));
-            }
+            result.add(new entry(word, node.zipf));
         }
 
         for (int i = 0; i < node.dr_child_count; i++) {
             char c = (char) node.dr_child[i];
-            dfs(node.child[c], word + c, result, k);
+            dfs(node.child[c], word + c, result);
         }
+    }
+
+    private void merge_sort(entry[] arr, int start, int end) {
+        if (end - start < 2) {
+            return;
+        }
+        int middle = start + (end - start) / 2;
+        merge_sort(arr, start, middle);
+        merge_sort(arr, middle, end);
+        merge(arr, start, middle, end);
+    }
+
+    private void merge(entry[] arr, int start, int middle, int end) {
+        entry[] merged = new entry[end - start];
+        int left = start;
+        int right = middle;
+        int index = 0;
+
+        while (left < middle && right < end) {
+            if (arr[left].zipf > arr[right].zipf
+                    || (arr[left].zipf == arr[right].zipf
+                            && arr[left].word.compareTo(arr[right].word) <= 0)) {
+                merged[index++] = arr[left++];
+            } else {
+                merged[index++] = arr[right++];
+            }
+        }
+        while (left < middle) {
+            merged[index++] = arr[left++];
+        }
+        while (right < end) {
+            merged[index++] = arr[right++];
+        }
+
+        System.arraycopy(merged, 0, arr, start, merged.length);
     }
 
     @Override

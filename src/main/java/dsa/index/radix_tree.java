@@ -119,51 +119,65 @@ public class radix_tree implements dict_index {
             i += common;
         }
 
-        entry[] best = new entry[k];
-        int[] count = new int[1];
-        collect(cur, best, count);
+        collect(cur, result);
 
-        for (int j = 0; j < count[0]; j++) {
-            result.add(best[j]);
+        entry[] matches = result.toArray(entry[]::new);
+        merge_sort(matches, 0, matches.length);
+
+        result.clear();
+        for (int j = 0; j < matches.length && j < k; j++) {
+            result.add(matches[j]);
         }
         return result;
     }
 
-    private void collect(Node node, entry[] best, int[] count) {
+    private void collect(Node node, List<entry> result) {
         if (node.item != null) {
-            insert_best(node.item, best, count);
+            result.add(node.item);
         }
         if (node.children == null) {
             return;
         }
         for (int c = 0; c < 128; c++) {
             if (node.children[c] != null) {
-                collect(node.children[c], best, count);
+                collect(node.children[c], result);
             }
         }
     }
 
-    private boolean better(entry a, entry b) {
-        if (a.zipf != b.zipf) {
-            return a.zipf > b.zipf;
-        }
-        return a.word.compareTo(b.word) < 0;
-    }
-
-    private void insert_best(entry e, entry[] best, int[] count) {
-        int k = best.length;
-        if (count[0] == k && !better(e, best[k - 1])) {
+    private void merge_sort(entry[] arr, int start, int end) {
+        if (end - start < 2) {
             return;
         }
-        int pos = (count[0] < k) ? count[0] : k - 1;
-        while (pos > 0 && better(e, best[pos - 1])) {
-            best[pos] = best[pos - 1];
-            pos--;
+        int middle = start + (end - start) / 2;
+        merge_sort(arr, start, middle);
+        merge_sort(arr, middle, end);
+        merge(arr, start, middle, end);
+    }
+
+    private void merge(entry[] arr, int start, int middle, int end) {
+        entry[] merged = new entry[end - start];
+        int left = start;
+        int right = middle;
+        int index = 0;
+
+        while (left < middle && right < end) {
+            if (arr[left].zipf > arr[right].zipf
+                    || (arr[left].zipf == arr[right].zipf
+                            && arr[left].word.compareTo(arr[right].word) <= 0)) {
+                merged[index++] = arr[left++];
+            } else {
+                merged[index++] = arr[right++];
+            }
         }
-        best[pos] = e;
-        if (count[0] < k) {
-            count[0]++;
+        while (left < middle) {
+            merged[index++] = arr[left++];
         }
+        while (right < end) {
+            merged[index++] = arr[right++];
+        }
+
+        System.arraycopy(merged, 0, arr, start, merged.length);
     }
 
     @Override
